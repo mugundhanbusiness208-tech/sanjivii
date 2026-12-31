@@ -1,0 +1,571 @@
+/* ==========================================================================
+   The finale — the closing shot.
+   Deep black + dark red + crimson + cream. The furnace canvas sits behind a
+   giant GIREESH set in real type (Anton, stretched to the reference's
+   ultra-tall poster proportions, wearing the extracted grunge), the man's
+   canvas rides in front of the title, and the editorial captions + the quiet
+   functional row hold the edges.
+   ========================================================================== */
+
+/* Two frames of one closing scene: the pinned stage holds frame 1 (the
+   GIREESH composition) while the extra scroll room drives frame 2 sliding in
+   from the left over it. */
+.fin {
+  position: relative;
+  height: 240svh;
+  background: #090514;
+}
+
+.fin__pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: #090514;
+}
+
+.fin__stage1 {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+#finBack,
+#finMan {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#finBack { z-index: 1; }
+#finMan { z-index: 3; pointer-events: none; }
+
+/* dims frame 1 as frame 2 advances over it */
+.fin__dim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: #090514;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Frame 2 — the supplied still, full-bleed, entering from the LEFT under
+   scroll control (boot6 writes its transform). Its leading edge throws a
+   soft shadow onto frame 1, and a grain veil keeps it in the film's stock.
+   -------------------------------------------------------------------------- */
+.fin__frame2 {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  margin: 0;
+  transform: translate3d(-104%, 0, 0);
+  will-change: transform, filter;
+  pointer-events: none;
+  box-shadow: 42px 0 110px rgba(9, 5, 20, 0.62);
+  background: #090514;
+}
+.fin__frame2 img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+  display: block;
+  user-select: none;
+}
+.fin__frame2::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/tex/grain.png') repeat;
+  background-size: 340px;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Editorial captions — cream letterspaced, red punctuation.
+   -------------------------------------------------------------------------- */
+
+.f-cap {
+  display: none;
+  position: absolute;
+  margin: 0;
+  z-index: 4;
+  font-family: var(--ui);
+  font-size: clamp(8px, 0.72vw, 12px);
+  font-weight: 400;
+  line-height: 2.1;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: #B8B2CC;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 1s ease calc(var(--li, 0) * 0.15s),
+              transform 1.2s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--li, 0) * 0.15s);
+  pointer-events: none;
+}
+.fin.is-caps .f-cap { opacity: 1; transform: none; }
+
+.f-cap--tl {
+  top: clamp(22px, 6vh, 58px);
+  left: clamp(24px, 3.6vw, 62px);
+  padding-left: 1.2em;
+  border-left: 2px solid #6D4AFF;
+}
+.f-cap--quote {
+  top: 38%;
+  left: clamp(24px, 3.2vw, 56px);
+  font-size: clamp(10px, 0.92vw, 15px);
+  letter-spacing: 0.34em;
+  color: #FFFFFF;
+}
+.f-cap--quote::after {
+  content: '';
+  display: block;
+  width: 2.1em;
+  height: 2px;
+  margin-top: 1.5em;
+  background: #6D4AFF;
+}
+.f-cap--blw {
+  bottom: clamp(64px, 11vh, 110px);
+  left: clamp(24px, 3.6vw, 62px);
+  padding-left: 1.2em;
+  border-left: 2px solid #6D4AFF;
+}
+.f-cap--tr {
+  top: clamp(22px, 6vh, 58px);
+  right: clamp(24px, 3.6vw, 62px);
+}
+.f-cap--tr::after,
+.f-cap--br::after {
+  content: '';
+  display: block;
+  width: 1.8em;
+  height: 2px;
+  margin-top: 1.2em;
+  background: #6D4AFF;
+}
+.f-cap--br {
+  bottom: clamp(64px, 11vh, 110px);
+  right: clamp(24px, 3.6vw, 62px);
+}
+
+/* --------------------------------------------------------------------------
+   The functional row — a real footer, whispering. Sits on the bottom edge
+   without breaking the frame.
+   -------------------------------------------------------------------------- */
+
+.fin__bar {
+  position: absolute;
+  z-index: 7;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px clamp(20px, 3.6vw, 62px) 16px;
+  background: linear-gradient(180deg, rgba(9, 5, 20, 0) 0%, rgba(9, 5, 20, 0.88) 28%, rgba(9, 5, 20, 0.98) 100%);
+  border-top: 1px solid rgba(155, 123, 255, 0.2);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-family: var(--ui);
+  font-size: clamp(8px, 0.66vw, 11px);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #B8B2CC;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 1s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fin.is-bar .fin__bar { opacity: 1; transform: none; }
+
+.fin__bar a {
+  color: #FFFFFF;
+  text-decoration: none;
+  transition: color 0.35s ease, text-shadow 0.35s ease;
+}
+.fin__bar a:hover,
+.fin__bar a:focus-visible {
+  color: #9B7BFF;
+  text-shadow: 0 0 14px rgba(109, 74, 255, 0.55);
+  outline: none;
+}
+.fin__soc {
+  display: flex;
+  gap: 2.4em;
+}
+.fin__c { font-size: inherit; letter-spacing: 0.24em; }
+
+/* --------------------------------------------------------------------------
+   Portrait + fallbacks
+   -------------------------------------------------------------------------- */
+
+.fin.is-portrait .f-cap--tr,
+.fin.is-portrait .f-cap--tl,
+.fin.is-portrait .f-cap--blw { display: none; }
+.fin.is-portrait .f-cap--quote { top: auto; bottom: 24vh; }
+.fin.is-portrait .fin__bar {
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 20px;
+}
+
+.fin.is-fallback #finBack,
+.fin.is-fallback #finMan { display: none; }
+.fin.is-fallback {
+  background: #090514 url('/fin/plate.png') center / cover no-repeat;
+}
+.fin.is-set .f-cap,
+.fin.is-set .fin__bar { opacity: 1; transform: none; filter: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .f-cap, .fin__bar { transition-duration: 0.01ms; transition-delay: 0s; }
+}
+
+/* --------------------------------------------------------------------------
+   Contact block in the closing bar: email + phone, written out and clickable
+   -------------------------------------------------------------------------- */
+.fin__contact {
+  display: flex;
+  align-items: center;
+  gap: 1.6em;
+  flex-wrap: wrap;
+}
+.fin__label {
+  color: #9B7BFF;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+}
+.fin__bar .fin__line {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75em;
+  padding: 0.55em 1.05em;
+  border: 1px solid rgba(155, 123, 255, 0.2);
+  border-radius: 999px;
+  background: #120A2A;
+  color: #FFFFFF;
+  letter-spacing: 0.14em;
+  font-size: 1.08em;
+  transition: border-color 0.35s ease, background 0.35s ease,
+              color 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
+}
+.fin__line svg {
+  width: 1.25em; height: 1.25em;
+  flex: 0 0 auto;
+  color: #9B7BFF;
+  transition: transform 0.35s ease;
+}
+.fin__email { text-transform: none; letter-spacing: 0.06em; }
+.fin__bar .fin__line:hover,
+.fin__bar .fin__line:focus-visible {
+  border-color: #9B7BFF;
+  background: linear-gradient(135deg, #6D4AFF, #2B0A6B);
+  color: #FFFFFF;
+  transform: translateY(-2px);
+  box-shadow: 0 0 18px rgba(109, 74, 255, 0.45);
+}
+.fin__line:hover svg { transform: scale(1.15) rotate(-6deg); }
+.fin__line:active { transform: scale(0.97); }
+
+/* tablet: three groups stack neatly instead of squeezing */
+@media (max-width: 1100px) {
+  .fin__bar { flex-wrap: wrap; justify-content: center; row-gap: 12px; }
+  .fin__contact { justify-content: center; width: 100%; }
+}
+/* phone: same left-to-right slide-in functionality as desktop, 16:9 uncropped, zero top/bottom gap */
+@media (max-width: 600px) {
+  .fin { height: auto; }
+  .fin__pin { position: relative; top: auto; height: auto; overflow: hidden; }
+  .fin__stage1 {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: 56.25vw;
+  }
+  .fin__dim,
+  .fin__frame2 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: auto;
+    height: 56.25vw;
+  }
+  .fin__frame2 img { object-fit: cover; object-position: 50% 50%; }
+  .fin__bar {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 10px 14px;
+    gap: 8px;
+  }
+  .fin__contact { width: 100%; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .fin__label { width: 100%; text-align: center; font-size: 9px; letter-spacing: 0.24em; }
+  .fin__bar .fin__line { font-size: 9.5px; padding: 6px 9px; gap: 5px; max-width: 100%; }
+  .fin__book { font-size: 9.5px; padding: 6px 12px; letter-spacing: 0.14em; }
+  .fin__soc { gap: 14px; font-size: 9.5px; }
+  .fin__c { max-width: 100%; white-space: normal; font-size: 8.5px; letter-spacing: 0.08em; text-align: center; line-height: 1.45; }
+
+  .fin-modal { padding: 10px; }
+  .fin-modal__card {
+    max-height: 94svh;
+    overflow-y: auto;
+    padding: 14px 14px 16px;
+    gap: 9px;
+    border-radius: 14px;
+  }
+  .fin-modal__slate { font-size: 8.5px; letter-spacing: 0.08em; padding-bottom: 8px; padding-right: 30px; }
+  .fin-modal__close { top: 10px; right: 10px; width: 26px; height: 26px; font-size: 15px; }
+  .fin-modal__title { font-size: 17px; line-height: 1.2; }
+  .fin-modal__sub { font-size: 11px; margin: -5px 0 1px; }
+  .fin-modal__field { gap: 4px; }
+  .fin-modal__field > span { font-size: 9.5px; }
+  .fin-modal__field input,
+  .fin-modal__field textarea { padding: 8px 10px; font-size: 12px; border-radius: 8px; }
+  .fin-modal__field textarea { height: 48px; }
+  .fin-modal__pills { gap: 5px; }
+  .fin-modal__pill { padding: 6px 6px; font-size: 10px; border-radius: 7px; }
+  .fin-modal__submit { padding: 10px 14px; font-size: 12px; border-radius: 9px; }
+}
+
+/* --------------------------------------------------------------------------
+   Book Now button + WhatsApp Enquiry Popup Modal
+   -------------------------------------------------------------------------- */
+.fin__book {
+  appearance: none;
+  border: 1px solid #9B7BFF;
+  border-radius: 999px;
+  padding: 0.62em 1.45em;
+  background: linear-gradient(135deg, #6D4AFF 0%, #2B0A6B 100%);
+  color: #FFFFFF;
+  font-family: var(--ui);
+  font-size: 1.08em;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 0 18px rgba(109, 74, 255, 0.4);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.fin__book:hover,
+.fin__book:focus-visible {
+  border-color: #FFFFFF;
+  transform: translateY(-2px);
+  box-shadow: 0 0 26px rgba(155, 123, 255, 0.65);
+  outline: none;
+}
+
+.fin-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  perspective: 1100px;
+  background: rgba(6, 7, 11, 0.72);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  animation: finFadeIn 0.24s ease-out;
+}
+@keyframes finFadeIn { from { opacity: 0; } }
+
+.fin-modal__card {
+  position: relative;
+  width: min(440px, 100%);
+  padding: 18px 20px 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(165deg, rgba(26, 28, 38, 0.92) 0%, rgba(16, 17, 24, 0.96) 100%);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  color: #F4F5F7;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  display: grid;
+  gap: 11px;
+  transform-origin: 50% 20%;
+  animation: finSlateIn 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes finSlateIn {
+  from { opacity: 0; transform: translateY(18px) rotateX(8deg) scale(0.95); }
+  to   { opacity: 1; transform: none; }
+}
+
+.fin-modal__slate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 9px;
+  padding-right: 34px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.5);
+}
+.fin-modal__rec {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #E5B869;
+  font-weight: 700;
+}
+.fin-modal__rec i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #EF4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.75);
+  animation: finRec 1.4s ease-in-out infinite;
+}
+@keyframes finRec {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.fin-modal__close {
+  position: absolute;
+  top: 13px;
+  right: 14px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.fin-modal__close:hover { border-color: rgba(255, 255, 255, 0.4); background: rgba(255, 255, 255, 0.14); color: #FFFFFF; }
+
+.fin-modal__title {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #FFFFFF;
+}
+.fin-modal__sub {
+  margin: -7px 0 2px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.6);
+}
+.fin-modal__field {
+  display: grid;
+  gap: 5px;
+}
+.fin-modal__field > span {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.58);
+}
+.fin-modal__field input,
+.fin-modal__field textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.28);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 12.5px;
+  resize: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.fin-modal__field textarea { height: 56px; }
+.fin-modal__field input::placeholder,
+.fin-modal__field textarea::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+}
+.fin-modal__field input:focus,
+.fin-modal__field textarea:focus {
+  border-color: #E5B869;
+  background: rgba(0, 0, 0, 0.42);
+  outline: none;
+}
+
+/* Segmented 3-tab bar for Service, 2-col grid for Format */
+.fin-modal__pills {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+.fin-modal__field:nth-of-type(1) .fin-modal__pills {
+  grid-template-columns: repeat(3, 1fr);
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 3px;
+}
+.fin-modal__pill {
+  appearance: none;
+  padding: 7px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.72);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.fin-modal__field:nth-of-type(1) .fin-modal__pill {
+  border: 0;
+  background: transparent;
+  padding: 7px 4px;
+}
+.fin-modal__pill:hover { color: #FFFFFF; background: rgba(255, 255, 255, 0.1); }
+.fin-modal__pill.is-on {
+  border-color: #E5B869;
+  background: #E5B869;
+  color: #111217;
+  font-weight: 700;
+}
+.fin-modal__submit {
+  margin-top: 2px;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(22, 163, 74, 0.3);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+.fin-modal__submit svg { width: 16px; height: 16px; flex: 0 0 auto; }
+.fin-modal__submit:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}

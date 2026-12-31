@@ -1,0 +1,765 @@
+/* ==========================================================================
+   GIREESH — hero
+   The artwork itself (background, wordmark, the three people) is drawn on the
+   WebGL canvas. Everything in this file is the furniture layered over it:
+   header, welcome strip, chips, arrows, dot grids.
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Anton';
+  src: url('/fonts/anton-400.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: block;
+}
+@font-face {
+  font-family: 'Oswald';
+  src: url('/fonts/oswald-300.woff2') format('woff2');
+  font-weight: 300; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Oswald';
+  src: url('/fonts/oswald-400.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Oswald';
+  src: url('/fonts/oswald-500.woff2') format('woff2');
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Oswald';
+  src: url('/fonts/oswald-600.woff2') format('woff2');
+  font-weight: 600; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Oswald';
+  src: url('/fonts/oswald-700.woff2') format('woff2');
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+
+:root {
+  --ink:      #6D4AFF;
+  --ink-hot:  #9B7BFF;
+  --paper:    #FFFFFF;
+  --black:    #090514;
+  --dim:      #B8B2CC;
+  --dimmer:   rgba(155, 123, 255, 0.2);
+
+  --ui:  'Oswald', 'Arial Narrow', system-ui, sans-serif;
+  --disp:'Anton', 'Arial Narrow', Impact, sans-serif;
+
+  /* the header height also sets the hero's top breathing room */
+  --hdr-h: clamp(56px, 7.4vh, 82px);
+  --edge:  clamp(14px, 1.55vw, 26px);
+
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-in-out: cubic-bezier(.76, 0, .24, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: #090514;
+  color: var(--paper);
+  font-family: var(--ui);
+  /* the document scrolls now that more scenes follow the hero; sideways
+     overflow is CLIPPED, not hidden - overflow-x:hidden promotes body to a
+     scroll container, which silently breaks every position:sticky pin in the
+     scenes below (the canvas scrolls away and leaves bare background) */
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* nothing may paint before the sequence is ready to start on true black */
+html.is-booting .furniture,
+html.is-booting .hdr { opacity: 0; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.stage-wrap {
+  position: fixed; inset: 0;
+  overflow: hidden;
+  background: #090514;
+  z-index: 1;
+}
+
+#stage {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  display: block;
+}
+
+/* ==========================================================================
+   Header
+   ========================================================================== */
+
+.hdr {
+  position: absolute; top: 0; left: 0; right: 0;
+  height: var(--hdr-h);
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.6vw, 26px);
+  padding: 0 var(--edge);
+  z-index: 40;
+  pointer-events: none;
+  --mx: 50%;
+  --glow: 0;
+}
+.hdr > * { pointer-events: auto; }
+.hdr > .hdr__bg,
+.hdr > .hdr__glow,
+.hdr > .hdr__defs { pointer-events: none; }
+.hdr > .hdr__bg,
+.hdr > .hdr__glow { z-index: -1; }
+
+/* hidden holder for the SVG distress filter */
+.hdr__defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* dark smoked band behind the bar, a touch denser once the page scrolls */
+.hdr__bg {
+  position: absolute; inset: 0 0 -1px 0;
+  background:
+    linear-gradient(90deg, rgba(109, 74, 255, .10), transparent 22%, transparent 78%, rgba(109, 74, 255, .10)),
+    linear-gradient(180deg, rgba(9, 5, 20, .94) 0%, rgba(18, 10, 42, .76) 70%, rgba(9, 5, 20, 0) 100%);
+  opacity: 0;
+  transition: opacity .9s var(--ease-out);
+}
+.is-header .hdr__bg { opacity: 1; }
+/* no backdrop blur: re-blurring video under the bar every frame costs more
+   than it is worth while scrolling; a denser band does the same job */
+.hdr.is-scrolled .hdr__bg {
+  background: linear-gradient(180deg, rgba(9, 5, 20, .97) 0%, rgba(18, 10, 42, .88) 75%, rgba(9, 5, 20, 0) 100%);
+}
+
+/* soft violet light that follows the cursor along the bar */
+.hdr__glow {
+  position: absolute; inset: 0;
+  background: radial-gradient(260px 90px at var(--mx) 100%, rgba(109, 74, 255, .28), transparent 70%);
+  opacity: var(--glow);
+  transition: opacity .5s var(--ease-out);
+}
+
+.hdr__rule {
+  position: absolute; left: 0; right: 0; top: 0;
+  width: 100%; height: 100%;
+  color: rgba(155, 123, 255, 0.2);
+  pointer-events: none;
+  overflow: visible;
+}
+.hdr__rule polyline {
+  stroke-dasharray: var(--len, 2000);
+  stroke-dashoffset: var(--len, 2000);
+}
+.is-header .hdr__rule polyline {
+  transition: stroke-dashoffset 1.15s var(--ease-out);
+  stroke-dashoffset: 0;
+}
+/* the scanning light: a short red dash that travels the whole rule */
+.hdr__rule polyline.hdr__scan {
+  stroke: var(--ink-hot);
+  stroke-linecap: round;
+  stroke-dasharray: 110 var(--len, 2000);
+  stroke-dashoffset: 110;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px rgba(155, 123, 255, .9));
+  transition: none;
+}
+.is-header .hdr__rule polyline.hdr__scan {
+  opacity: 1;
+  animation: hdr-scan 6.5s cubic-bezier(.55, 0, .45, 1) 1.6s infinite;
+}
+@keyframes hdr-scan {
+  0%   { stroke-dashoffset: 110; opacity: 0; }
+  8%   { opacity: 1; }
+  70%  { opacity: 1; }
+  80%, 100% { stroke-dashoffset: calc(var(--len, 2000) * -1px); opacity: 0; }
+}
+
+/* --- wordmark: pure type + SVG noise, no texture image ------------------ */
+.hdr__mark {
+  position: relative;
+  text-decoration: none;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+.mark-word {
+  position: relative;
+  display: block;
+  font-family: var(--disp);
+  font-size: clamp(20px, 2.05vw, 34px);
+  letter-spacing: .012em;
+  color: var(--ink);
+  filter: url(#hdrDistress);
+  transition: color .3s var(--ease-out), text-shadow .4s var(--ease-out);
+}
+.mark-word::before,
+.mark-word::after {
+  content: attr(data-text);
+  position: absolute; inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.mark-word::before { color: #ffffff; }
+.mark-word::after  { color: var(--ink-hot); }
+
+.hdr__mark:hover .mark-word,
+.hdr__mark:focus-visible .mark-word {
+  color: var(--ink-hot);
+  text-shadow: 0 0 18px rgba(109, 74, 255, .55);
+}
+.hdr__mark:hover .mark-word::before,
+.hdr__mark:focus-visible .mark-word::before { animation: hdr-glitch-a .55s steps(2, end) infinite; }
+.hdr__mark:hover .mark-word::after,
+.hdr__mark:focus-visible .mark-word::after { animation: hdr-glitch-b .45s steps(2, end) infinite; }
+
+/* a short idle twitch every few seconds so the mark feels alive */
+.is-header .mark-word::after { animation: hdr-idle 7s steps(1, end) 2.4s infinite; }
+
+@keyframes hdr-glitch-a {
+  0%   { opacity: .75; clip-path: inset(0 0 62% 0);  transform: translate(-2px, -1px); }
+  25%  { opacity: .55; clip-path: inset(40% 0 35% 0); transform: translate(2px, 0); }
+  50%  { opacity: .7;  clip-path: inset(70% 0 5% 0);  transform: translate(-1px, 1px); }
+  75%  { opacity: .4;  clip-path: inset(15% 0 70% 0); transform: translate(3px, 0); }
+  100% { opacity: 0; }
+}
+@keyframes hdr-glitch-b {
+  0%   { opacity: .9; clip-path: inset(55% 0 20% 0); transform: translate(3px, 0); }
+  33%  { opacity: .8; clip-path: inset(10% 0 75% 0); transform: translate(-3px, 1px); }
+  66%  { opacity: .9; clip-path: inset(80% 0 0 0);   transform: translate(2px, -1px); }
+  100% { opacity: 0; }
+}
+@keyframes hdr-idle {
+  0%, 96% { opacity: 0; transform: none; clip-path: none; }
+  97%     { opacity: .9; clip-path: inset(45% 0 30% 0); transform: translate(4px, 0); }
+  98%     { opacity: .9; clip-path: inset(12% 0 70% 0); transform: translate(-3px, 0); }
+  99%     { opacity: .6; clip-path: inset(70% 0 8% 0);  transform: translate(2px, 0); }
+}
+
+.hdr__div {
+  width: 1px; height: 42%;
+  background: linear-gradient(180deg, transparent, rgba(155, 123, 255, 0.2) 30%, rgba(155, 123, 255, 0.2) 70%, transparent);
+  flex: 0 0 auto;
+}
+
+/* --- roles: one at a time catches the light ----------------------------- */
+.hdr__roles {
+  margin: 0;
+  display: grid;
+  gap: 1px;
+  font-size: clamp(7.5px, .61vw, 9.5px);
+  font-weight: 400;
+  letter-spacing: .34em;
+  text-transform: uppercase;
+  color: var(--dim);
+  line-height: 1.42;
+  flex: 0 0 auto;
+}
+.hdr__roles span {
+  position: relative;
+  transition: color .35s var(--ease-out), letter-spacing .5s var(--ease-out);
+}
+.is-header .hdr__roles span {
+  animation: hdr-role 6s ease-in-out calc(2s + var(--r) * 2s) infinite;
+}
+@keyframes hdr-role {
+  0%, 30%, 100% { color: var(--dim); }
+  12%           { color: var(--paper); text-shadow: 0 0 10px rgba(255, 255, 255, .35); }
+}
+.hdr__roles:hover span { animation: none; color: #B8B2CC; }
+.hdr__roles span:hover { color: var(--paper); letter-spacing: .42em; }
+
+/* --- navigation ---------------------------------------------------------- */
+.hdr__nav { margin-inline: auto; }
+.hdr__nav ul {
+  position: relative;
+  display: flex;
+  gap: clamp(16px, 2.4vw, 44px);
+  list-style: none;
+  margin: 0; padding: 0;
+}
+.hdr__nav a {
+  position: relative;
+  display: block;
+  padding: 6px 0;
+  font-size: clamp(9px, .72vw, 11.5px);
+  font-weight: 500;
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--dim);
+  transition: color .38s var(--ease-out), text-shadow .38s var(--ease-out), transform .38s var(--ease-out);
+}
+.hdr__nav a:hover, .hdr__nav a:focus-visible {
+  color: var(--paper);
+  transform: translateY(-1px);
+  text-shadow: 0 0 12px rgba(255, 255, 255, .25);
+  outline: none;
+}
+.hdr__nav a.is-active { color: var(--paper); font-weight: 700; }
+
+/* sliding indicator: a red line that stretches to the item, plus the dot */
+.hdr__nav li.hdr__ind {
+  position: absolute;
+  left: 0; bottom: -7px;
+  width: 0; height: 0;
+  pointer-events: none;
+}
+.hdr__ind i { position: absolute; display: block; }
+.hdr__ind-dot {
+  left: 0; top: 0;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--ink-hot);
+  box-shadow: 0 0 8px 1px rgba(155, 123, 255, .85);
+  transform: translate(calc(var(--ix) - 50%), -50%);
+}
+.hdr__ind-line {
+  left: 0; top: -3px;
+  width: var(--iw); height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(109, 74, 255, .8), transparent);
+  transform: translate(calc(var(--ix) - 50%), 0) scaleX(.35);
+  opacity: 0;
+}
+.hdr__nav ul:hover .hdr__ind-line { opacity: 1; transform: translate(calc(var(--ix) - 50%), 0) scaleX(1); }
+.hdr__ind.is-ready i {
+  transition:
+    transform .55s cubic-bezier(.34, 1.56, .64, 1),
+    width .55s var(--ease-out),
+    opacity .3s var(--ease-out);
+}
+.is-header .hdr__ind-dot { animation: hdr-dot 2.4s ease-in-out 2s infinite; }
+@keyframes hdr-dot {
+  0%, 100% { box-shadow: 0 0 6px 0 rgba(109, 74, 255, .6); }
+  50%      { box-shadow: 0 0 12px 3px rgba(155, 123, 255, .95); }
+}
+
+.hdr__meta,
+.hdr__right {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.4vw, 20px);
+  flex: 0 0 auto;
+}
+
+/* --- welcome + pips ------------------------------------------------------ */
+.hdr__welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  flex: 0 0 auto;
+  cursor: default;
+}
+.hdr__welcome-text,
+.hdr__metaLabel {
+  font-size: clamp(7.5px, .6vw, 9.5px);
+  font-weight: 500;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: var(--dim);
+  white-space: nowrap;
+  transition: color .4s var(--ease-out), letter-spacing .6s var(--ease-out);
+}
+.hdr__welcome-text { color: #B8B2CC; }
+.hdr__welcome:hover .hdr__welcome-text { color: var(--paper); letter-spacing: .34em; }
+.hdr__pips { display: flex; gap: 5px; }
+.hdr__pips i {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--ink);
+  opacity: .95;
+  transition: transform .4s var(--ease-out);
+}
+.is-header .hdr__pips i { animation: hdr-pip 1.8s ease-in-out infinite; }
+.is-header .hdr__pips i:nth-child(2) { animation-delay: .2s; }
+.is-header .hdr__pips i:nth-child(3) { animation-delay: .4s; }
+@keyframes hdr-pip {
+  0%, 60%, 100% { opacity: .45; transform: scale(.85); }
+  25%           { opacity: 1;   transform: scale(1.25); box-shadow: 0 0 6px rgba(155, 123, 255, .9); }
+}
+.hdr__welcome:hover .hdr__pips i { animation-duration: .7s; }
+
+/* --- LEGEND pill: periodic shine, inverts on hover ----------------------- */
+.hdr__legend {
+  position: relative;
+  overflow: hidden;
+  display: inline-block;
+  padding: 5px 10px;
+  border: 1.5px solid rgba(155, 123, 255, 0.2);
+  border-radius: 3px;
+  background: #120A2A;
+  color: #ffffff;
+  font-size: clamp(8.5px, .68vw, 11px);
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  line-height: 1;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  transition:
+    background .35s var(--ease-out), color .35s var(--ease-out),
+    border-color .35s var(--ease-out), box-shadow .35s var(--ease-out),
+    letter-spacing .45s var(--ease-out);
+}
+.hdr__legend span { position: relative; z-index: 1; }
+.hdr__legend::before {
+  content: '';
+  position: absolute; top: 0; bottom: 0; left: -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent);
+  transform: skewX(-20deg);
+}
+.is-header .hdr__legend::before { animation: hdr-shine 4.5s ease-in-out 2.2s infinite; }
+@keyframes hdr-shine {
+  0%, 70% { left: -60%; }
+  100%    { left: 130%; }
+}
+.hdr__legend:hover,
+.hdr__legend:focus-visible {
+  background: linear-gradient(135deg, #6D4AFF, #2B0A6B);
+  border-color: var(--ink-hot);
+  color: #fff;
+  letter-spacing: .2em;
+  box-shadow: 0 0 16px rgba(109, 74, 255, .55), inset 0 0 0 1px rgba(9, 5, 20, .25);
+  outline: none;
+}
+.hdr__legend:active { transform: scale(.96); }
+
+.hdr__burger { display: none; }
+
+/* staggered arrival ------------------------------------------------------ */
+.hdr__mark, .hdr__div, .hdr__roles, .hdr__nav li, .hdr__welcome, .hdr__legend, .hdr__meta {
+  opacity: 0;
+  transform: translateY(-9px);
+}
+.is-header .hdr__mark,
+.is-header .hdr__div,
+.is-header .hdr__roles,
+.is-header .hdr__nav li,
+.is-header .hdr__welcome,
+.is-header .hdr__legend,
+.is-header .hdr__meta {
+  opacity: 1;
+  transform: none;
+  transition: opacity .7s var(--ease-out), transform .8s var(--ease-out);
+}
+.is-header .hdr__mark    { transition-delay: .18s; }
+.is-header .hdr__div     { transition-delay: .26s; }
+.is-header .hdr__roles   { transition-delay: .30s; }
+.is-header .hdr__nav li  { transition-delay: calc(.36s + var(--i) * .055s); }
+.is-header .hdr__welcome { transition-delay: .60s; }
+.is-header .hdr__legend  { transition-delay: .68s; }
+.is-header .hdr__meta    { transition-delay: .62s; }
+
+/* ==========================================================================
+   Hero furniture
+   ========================================================================== */
+
+.furniture {
+  position: absolute; inset: 0;
+  z-index: 15;
+  pointer-events: none;
+}
+
+/* --- WELCOME TO MY WORLD: drops in from above ---------------------------
+   Sits ABOVE every other layer except the header, and carries its own soft
+   dark halo, so it stays legible whatever passes behind it — the wordmark,
+   the figure's head, or plain black.                                       */
+.welcome {
+  position: absolute;
+  top: var(--welcome-y, 17.5%);
+  left: 50%;
+  z-index: 4;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: .55em;
+  white-space: nowrap;
+  font-size: var(--welcome-size, 17px);
+  font-weight: 700;
+  letter-spacing: .19em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow:
+    0 0 .06em rgba(0, 0, 0, .95),
+    0 0 .55em rgba(0, 0, 0, .92),
+    0 0 1.4em rgba(0, 0, 0, .75);
+  transform: translate(-50%, calc(-140% - 12px));
+  opacity: 0;
+  filter: blur(6px);
+}
+.welcome__dots { letter-spacing: .12em; font-size: .96em; }
+.is-welcome .welcome {
+  opacity: 1;
+  filter: blur(0);
+  transform: translate(-50%, -50%);
+  /* fast, confident entrance that overshoots a touch, then settles */
+  transition:
+    transform .82s cubic-bezier(.14, .86, .22, 1.06),
+    opacity .34s ease-out,
+    filter .5s var(--ease-out);
+}
+
+/* --- inverted chips ----------------------------------------------------- */
+.chip {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  padding: .30em .5em .24em;
+  background: var(--paper);
+  color: #0D091A;
+  font-size: var(--chip-size, 13px);
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+}
+.chip--artist {
+  left: var(--artist-x, 1.5%);
+  top: var(--artist-y, 68.8%);
+  transform: translateX(-118%);
+}
+.chip--legend {
+  left: var(--legend-x, 88.1%);
+  top: var(--legend-y, 26.8%);
+  transform: translateX(118%);
+}
+.is-artist .chip--artist,
+.is-legend .chip--legend {
+  opacity: 1;
+  transform: translateX(0);
+  transition: transform .78s var(--ease-out), opacity .3s linear;
+}
+
+/* --- edge arrows -------------------------------------------------------- */
+.arrows {
+  position: absolute;
+  top: var(--arrow-top, 34.5%);
+  height: var(--arrow-span, 28%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.arrows--l { left: var(--arrow-l, 1.8%); }
+.arrows--r { left: var(--arrow-r, 97.5%); }
+.arrows i {
+  display: block;
+  width: 0; height: 0;
+  border-style: solid;
+  border-width: var(--arrow-h, 7px) 0 var(--arrow-h, 7px) var(--arrow-w, 11px);
+  border-color: transparent transparent transparent var(--paper);
+  opacity: 0;
+}
+.arrows--l i { transform: translateX(-26px); }
+.arrows--r i { transform: translateX(26px); }
+.is-arrows .arrows i {
+  opacity: .92;
+  transform: none;
+  transition: transform .62s var(--ease-out), opacity .4s linear;
+  transition-delay: calc(var(--i) * .06s);
+}
+.is-arrows .arrows--r i { transition-delay: calc((4 - var(--i)) * .06s); }
+
+/* --- corner dot grids --------------------------------------------------- */
+.grid-dots {
+  position: absolute;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: var(--dot-gap, 6px);
+}
+.grid-dots--br {
+  left: var(--dots-br-x, 98.4%); top: var(--dots-br-y, 95%);
+  transform: translate(-100%, -100%);
+}
+.grid-dots i {
+  display: block;
+  width: var(--dot-size, 9px);
+  height: var(--dot-size, 9px);
+  border-radius: 50%;
+  background: var(--paper);
+  opacity: 0;
+  transform: scale(.2);
+}
+.is-dots .grid-dots i {
+  opacity: .95;
+  transform: none;
+  transition: transform .5s var(--ease-out), opacity .34s linear;
+  transition-delay: calc(var(--i) * .022s);
+}
+
+/* ==========================================================================
+   Mobile menu — the burger opens a full-bleed sheet in the artwork's voice
+   ========================================================================== */
+
+.menu {
+  position: fixed; inset: 0;
+  z-index: 39;
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  background: rgba(9, 5, 20, .93);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .45s ease, visibility .45s;
+}
+.is-menu .menu { opacity: 1; visibility: visible; }
+.menu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.menu a {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  font-family: var(--disp);
+  font-size: clamp(38px, 11vw, 64px);
+  line-height: 1.06;
+  color: var(--ink);
+  background-color: var(--ink);
+  background-image: url('/tex/grunge.png');
+  background-size: 300px;
+  background-blend-mode: multiply;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: saturate(1.3) contrast(1.12) brightness(1.15);
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity .4s ease, transform .55s var(--ease-out);
+}
+.menu a.is-active, .menu a:hover { filter: saturate(1.5) contrast(1.2) brightness(1.4); }
+.is-menu .menu a {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(.06s + var(--i, 0) * .05s);
+}
+.menu__tag {
+  margin: 26px 0 0;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--dim);
+  opacity: 0;
+  transition: opacity .5s ease .3s;
+}
+.is-menu .menu__tag { opacity: 1; }
+
+/* ==========================================================================
+   Boot / loading — deliberately almost invisible
+   ========================================================================== */
+
+.boot {
+  position: absolute; inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: #090514;
+  transition: opacity .5s ease-out, visibility .5s;
+}
+.boot.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.boot__bar {
+  width: min(148px, 26vw);
+  height: 1px;
+  background: rgba(155, 123, 255, .2);
+  overflow: hidden;
+  opacity: 0;
+  animation: bootIn .5s ease-out .35s forwards;   /* only if loading is slow */
+}
+.boot__bar i {
+  display: block; height: 100%; width: 0%;
+  background: var(--paper);
+  transition: width .3s ease-out;
+}
+@keyframes bootIn { to { opacity: 1; } }
+
+.boot__enter {
+  position: absolute;
+  appearance: none;
+  border: 1px solid rgba(155, 123, 255, .2);
+  background: #120A2A;
+  color: var(--paper);
+  font-family: var(--ui);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .32em;
+  text-transform: uppercase;
+  padding: 14px 30px 12px;
+  cursor: pointer;
+  transition: background .35s, border-color .35s, letter-spacing .35s;
+}
+.boot__enter:hover { background: linear-gradient(135deg, #6D4AFF, #2B0A6B); border-color: var(--ink-hot); letter-spacing: .4em; }
+
+.fallback {
+  position: absolute; inset: 0;
+  display: grid; place-content: center; text-align: center; gap: 12px;
+}
+.fallback p {
+  font-family: var(--disp); font-size: 16vw; color: var(--ink); margin: 0;
+}
+.fallback small { color: var(--dim); letter-spacing: .2em; text-transform: uppercase; }
+
+/* ==========================================================================
+   Small screens — the composition is landscape by nature, so on a phone the
+   furniture thins out rather than piling up on top of the wordmark.
+   ========================================================================== */
+
+@media (max-width: 760px) {
+  .hdr { gap: 12px; padding: 0 16px; align-items: center; }
+  .hdr__div, .hdr__roles, .hdr__meta, .hdr__welcome { display: none; }
+  .mark-word { font-size: clamp(24px, 7.2vw, 32px); }
+  .hdr__legend {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    padding: 0 11px;
+    font-size: 10px;
+    letter-spacing: .14em;
+  }
+  .hdr .hdr__burger { margin-left: 2px; padding: 6px 2px; }
+  .hdr__nav { display: none; }
+  .hdr__burger {
+    display: grid;
+    gap: 5px;
+    margin-left: auto;
+    appearance: none; border: 0; background: none; padding: 6px 0;
+    cursor: pointer;
+  }
+  .hdr__burger span {
+    display: block; width: 24px; height: 1.5px; background: var(--paper);
+    transition: transform .4s var(--ease-out);
+  }
+  .hdr__burger[aria-expanded="true"] span:first-child { transform: translateY(3.25px) rotate(45deg); }
+  .hdr__burger[aria-expanded="true"] span:last-child  { transform: translateY(-3.25px) rotate(-45deg); }
+
+  .welcome { font-size: clamp(11px, 3.2vw, 15px); letter-spacing: .14em; }
+  .chip { font-size: clamp(9px, 2.5vw, 12px); }
+  .grid-dots { --dot-size: 6px; --dot-gap: 4px; }
+  .arrows { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome, .chip, .arrows i, .grid-dots i,
+  .hdr__mark, .hdr__div, .hdr__roles, .hdr__nav li, .hdr__meta {
+    transition-duration: .01ms !important;
+    transition-delay: 0ms !important;
+  }
+  .hdr *, .hdr *::before, .hdr *::after { animation: none !important; }
+  .hdr__rule polyline.hdr__scan { display: none; }
+}
+
+/* touch feedback for the header controls */
+.hdr a, .hdr button { -webkit-tap-highlight-color: transparent; }
+.hdr__nav a:active { transform: scale(.94); }
+.hdr__mark:active .mark-word { transform: scale(.96); }

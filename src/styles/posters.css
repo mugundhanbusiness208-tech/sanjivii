@@ -1,0 +1,279 @@
+/* ==========================================================================
+   Poster section — the feed, in the site's black / red room.
+   Pinned; PosterSection.jsx turns scroll into movement. Everything on the
+   stage is sized in --u (1% of the composition's width), fitted both ways, so
+   the layout keeps its proportions on every screen.
+   ========================================================================== */
+
+.posters {
+  position: relative;
+  height: 165svh;
+  background: #090514;
+}
+.po-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 440px;
+  padding: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+/* the room: a red glow behind, a warm pool on the floor */
+.po-back { position: absolute; inset: 0; }
+.po-back::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(58% 62% at 56% 46%, rgba(109, 74, 255, 0.28), rgba(43, 10, 107, 0.2) 52%, transparent 78%),
+    radial-gradient(40% 46% at 12% 82%, rgba(155, 123, 255, 0.16), transparent 72%),
+    linear-gradient(180deg, #090514 0%, #120A2A 40%, #120A2A 72%, #090514 100%);
+}
+.po-back i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 118vmin;
+  aspect-ratio: 1;
+  margin: -59vmin;
+  border-radius: 50%;
+  border: 1.5px solid rgba(155, 123, 255, 0.2);
+  box-shadow: 0 0 60px rgba(109, 74, 255, 0.28), inset 0 0 60px rgba(109, 74, 255, 0.16);
+  will-change: transform;
+}
+.po-back i + i { opacity: 0.4; }
+
+/* same caption style as "Projects" */
+.po-title {
+  position: absolute;
+  z-index: 3;
+  top: clamp(20px, 3.5vh, 38px);
+  right: clamp(20px, 3vw, 52px);
+  margin: 0;
+  font: 700 clamp(13px, 1.2vw, 20px)/1.8 var(--ui);
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  text-shadow: 0 2px 14px rgba(9, 5, 20, 0.9);
+  pointer-events: none;
+}
+.po-title::after {
+  content: '';
+  display: block;
+  width: 2.2em;
+  height: 2px;
+  margin-top: 0.8em;
+  margin-left: auto;
+  background: linear-gradient(90deg, #E5B869, #9B7BFF);
+  opacity: 1;
+}
+
+.po-stage { position: relative; flex: 1; min-height: 0; container-type: size; }
+.po-first, .po-feed { --u: min(0.94cqw, 1.94cqh); position: absolute; inset: 0; }
+.po-stage img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+.po-stage svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* ---- first view: the phone and three leaning posters --------------------- */
+
+.po-spot {
+  position: absolute;
+  left: calc(50% + (var(--x) - var(--w) / 2) * var(--u));
+  top: calc(50% + (var(--y) - var(--h) / 2) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  will-change: transform;
+}
+.po-spot--phone { --x: -31; --y: 0; --w: 23; --h: 47.5; }
+.po-spot--1 { --x: -9.5; --y: 1.6; --w: 20.8; --h: 26; --r: -29deg; }
+.po-spot--2 { --x: 11.2; --y: 0.6; --w: 21.6; --h: 27; --r: -4deg; }
+.po-spot--3 { --x: 31; --y: 2; --w: 21.6; --h: 27; --r: -30deg; }
+
+.po-in {
+  height: 100%;
+  opacity: 0;
+  transform: translate3d(calc(30 * var(--u)), calc(8 * var(--u)), 0) rotate(calc(var(--r, 0deg) + 34deg)) scale(0.8);
+  transition: opacity 0.7s ease calc(var(--i, 0) * 0.14s),
+              transform 1.4s var(--ease-out) calc(var(--i, 0) * 0.14s);
+}
+.po-spot--phone .po-in { transform: translate3d(0, calc(22 * var(--u)), 0) scale(0.92); }
+.is-in .po-spot .po-in { opacity: 1; transform: rotate(var(--r, 0deg)); }
+
+.po-float { height: 100%; animation: po-float 5.5s ease-in-out calc(var(--i) * -1.7s) infinite alternate; }
+@keyframes po-float { from { transform: translateY(-1.2%); } to { transform: translateY(1.8%); } }
+.posters:not(.is-visible) .po-float { animation-play-state: paused; }
+
+.po-tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.35s ease-out, box-shadow 0.35s ease;
+}
+.po-tilt:hover { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.045); }
+.po-poster {
+  height: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: calc(2.2 * var(--u));
+  box-shadow: 0 calc(1.8 * var(--u)) calc(4 * var(--u)) rgba(9, 5, 20, 0.75),
+              0 0 0 1px rgba(155, 123, 255, 0.25),
+              0 0 calc(2.4 * var(--u)) rgba(109, 74, 255, 0.22);
+}
+.po-tilt.po-poster:hover {
+  box-shadow: 0 calc(2.2 * var(--u)) calc(4.6 * var(--u)) rgba(9, 5, 20, 0.85),
+              0 0 0 1px rgba(155, 123, 255, 0.6),
+              0 0 calc(4 * var(--u)) rgba(155, 123, 255, 0.5);
+}
+
+.po-phone {
+  height: 100%;
+  padding: calc(0.42 * var(--u));
+  border-radius: calc(3.7 * var(--u));
+  background: linear-gradient(130deg, rgba(155, 123, 255, 0.45), #120A2A 22%, #090514 70%, rgba(109, 74, 255, 0.4));
+  box-shadow: 0 calc(2 * var(--u)) calc(5 * var(--u)) rgba(9, 5, 20, 0.75),
+              0 0 calc(6 * var(--u)) rgba(109, 74, 255, 0.28);
+}
+.po-phone__screen {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: calc(3.3 * var(--u));
+  background: #F4F4F6;
+  color: #0D091A;
+  font-family: var(--ui);
+  font-size: calc(1.1 * var(--u));
+}
+.po-phone__top { flex: 0 0 3.7em; display: flex; align-items: center; justify-content: space-between; padding: 0.5em 1.6em 0; }
+.po-phone__top svg { width: 1.5em; }
+.po-phone__top u { width: 6.2em; height: 1.75em; border-radius: 1em; background: #000; }
+.po-stories { flex: none; display: flex; gap: 0.8em; padding: 0.5em 1em 0.6em; }
+.po-stories span {
+  flex: 0 0 3.7em;
+  height: 3.7em;
+  padding: 0.16em;
+  border-radius: 50%;
+  background: conic-gradient(#9B7BFF, #6D4AFF, #2B0A6B, #9B7BFF);
+}
+.po-stage .po-stories img { border: 0.16em solid #F4F4F6; border-radius: 50%; object-position: 50% 70%; }
+.po-user { flex: 0 0 2.7em; display: flex; align-items: center; gap: 0.6em; padding: 0 1em; }
+.po-user i {
+  width: 1.8em; height: 1.8em; display: grid; place-items: center;
+  border-radius: 50%; background: linear-gradient(135deg, #6D4AFF, #2B0A6B); color: #FFFFFF; font-style: normal; font-weight: 600;
+}
+.po-user b { font-weight: 600; letter-spacing: 0.04em; }
+.po-user span { margin-left: auto; font-weight: 700; }
+.po-phone__post { flex: 1; min-height: 0; }
+.po-stage .po-phone__post img { object-position: 50% 60%; }
+.po-phone__nav { flex: 0 0 3.1em; display: flex; justify-content: space-around; align-items: center; padding: 0 0.6em 0.5em; border-top: 1px solid rgba(0, 0, 0, 0.08); }
+.po-phone__nav svg { width: 1.7em; }
+
+/* ---- like / comment / share ---------------------------------------------- */
+
+.po-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: calc(0.62 * var(--u));
+  height: calc(3.4 * var(--u));
+  padding: 0 calc(0.3 * var(--u));
+  color: #0D091A;
+}
+.po-phone .po-actions { height: calc(2.8 * var(--u)); padding: 0 calc(1.1 * var(--u)); }
+.po-actions svg { width: calc(1.6 * var(--u)); }
+.po-actions .po-save { margin-left: auto; }
+.po-like { position: relative; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.po-like::after { content: ''; position: absolute; inset: -9px -5px; }
+.po-like svg { transition: transform 0.25s ease; }
+.po-like:hover svg { transform: scale(1.2); }
+.po-like.is-liked svg { fill: var(--ink); stroke: var(--ink); animation: po-pop 0.45s ease; }
+.po-like:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+@keyframes po-pop { 40% { transform: scale(1.5); } }
+
+/* ---- the feed: ten cards, five by two ------------------------------------ */
+
+.po-feed { --cw: 22.5; visibility: hidden; perspective: 1600px; }
+.po-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(4, calc(var(--cw) * var(--u)));
+  gap: calc(2.0 * var(--u)) calc(2.4 * var(--u));
+  place-content: center;
+  transform-style: preserve-3d;
+}
+.po-cell { will-change: transform; transform-origin: 50% 100%; }
+.po-card {
+  padding: 0;
+  overflow: hidden;
+  border-radius: calc(1.4 * var(--u));
+  border: 1px solid rgba(155, 123, 255, 0.2);
+  background: #FFFFFF;
+  color: #0D091A;
+  font-family: var(--ui);
+  box-shadow: 0 calc(1.2 * var(--u)) calc(2.8 * var(--u)) rgba(9, 5, 20, 0.65),
+              0 0 calc(3 * var(--u)) rgba(109, 74, 255, 0.24);
+}
+.po-card:hover {
+  border-color: rgba(155, 123, 255, 0.55);
+  box-shadow: 0 calc(1.6 * var(--u)) calc(3.6 * var(--u)) rgba(9, 5, 20, 0.75),
+              0 0 calc(4.2 * var(--u)) rgba(155, 123, 255, 0.5);
+}
+.po-card .po-user {
+  height: calc(2.4 * var(--u));
+  padding: 0 calc(0.85 * var(--u));
+  font-size: calc(0.85 * var(--u));
+  border-bottom: 1px solid rgba(13, 9, 26, 0.06);
+}
+.po-card .po-actions {
+  height: calc(2.4 * var(--u));
+  padding: 0 calc(0.85 * var(--u));
+}
+.po-card__art {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #F4F4F6;
+}
+
+/* ---- upright screens ----------------------------------------------------- */
+
+@media (max-aspect-ratio: 1/1) {
+  .posters { height: 190svh; }
+  .po-pin { height: 76svh; min-height: 440px; }
+  .po-title {
+    top: 14px; right: auto; left: 16px;
+    font-size: clamp(12px, 3.6vw, 16px);
+    letter-spacing: 0.28em;
+  }
+  .po-title::after { margin-left: 0; }
+  .po-stage { margin-top: 38px; }
+  .po-first { --u: min(1vw, 0.72cqh); }
+  .po-spot--phone { --x: 0; --y: 0; --w: 74; --h: 92.5; }
+  .po-spot--1, .po-spot--2, .po-spot--3 { display: none; }
+  .po-poster { border-radius: calc(3.2 * var(--u)); }
+  .po-phone { padding: calc(0.8 * var(--u)); border-radius: calc(4.2 * var(--u)); }
+  .po-phone__screen { font-size: calc(2.1 * var(--u)); border-radius: calc(3.5 * var(--u)); }
+  .po-phone .po-actions { height: calc(5.0 * var(--u)); padding: 0 calc(1.8 * var(--u)); gap: calc(1.3 * var(--u)); }
+  .po-phone .po-actions svg { width: calc(2.9 * var(--u)); }
+
+  /* 1-by-1 single column scroll matching exact phone size */
+  .po-feed { --u: min(1vw, 0.72cqh); --cw: 74; }
+  .po-grid {
+    inset: 0 0 auto;
+    grid-template-columns: calc(var(--cw) * var(--u));
+    gap: calc(5 * var(--u));
+    padding: calc(3 * var(--u)) 0 calc(5 * var(--u));
+    place-content: start center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .po-in { transition-duration: 0.01ms; transition-delay: 0s; }
+  .po-float, .po-like.is-liked svg { animation: none; }
+}
